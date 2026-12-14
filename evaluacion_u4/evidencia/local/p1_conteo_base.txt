@@ -1,0 +1,3 @@
+# P1 entrada inválida: conteo de productos en la base del laboratorio (evaluacion_u4/lab_u4.sqlite3)
+antes:   4 productos
+después: 4 productos (cantidad 0 y 1000 rechazadas con 400)

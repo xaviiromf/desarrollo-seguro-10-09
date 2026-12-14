@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- El cliente solo carga recursos propios y solo conversa con la API local. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src http://localhost:8000; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Cliente PastelMarket (API)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Cliente PastelMarket</h1>
+    <p>Este cliente corre en <strong id="origen"></strong> y consume la API en <strong id="api"></strong>.</p>
+  </header>
+
+  <main>
+    <div>
+    <section aria-labelledby="t-sesion">
+      <h2 id="t-sesion">1. Sesión de API</h2>
+      <form id="form-login">
+        <label>Usuario <input name="username" autocomplete="username" required></label>
+        <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Obtener token</button>
+        <button type="button" id="btn-logout" disabled>Cerrar sesión de API</button>
+      </form>
+      <p id="estado-sesion">Sin token: las peticiones se envían como usuario anónimo.</p>
+    </section>
+    <section aria-labelledby="t-item">
+      <h2 id="t-item">3. Escritura (POST)</h2>
+      <form id="form-item">
+        <label>Lista (id) <input name="shopping_list" type="number" min="1" required></label>
+        <label>Producto <input name="name" maxlength="200" required></label>
+        <!-- Sin min/max en el navegador a propósito: la validación que cuenta es la del servidor. -->
+        <label>Cantidad <input name="quantity" type="number" required></label>
+        <label>Precio unitario (CLP) <input name="unit_price" type="number"></label>
+        <button type="submit">Agregar producto</button>
+      </form>
+    </section>
+    </div>
+    <div>
+    <section aria-labelledby="t-listas">
+      <h2 id="t-listas">2. Consulta (GET)</h2>
+      <button type="button" id="btn-listas">Ver mis listas</button>
+      <form id="form-por-id" class="en-linea">
+        <label>Abrir lista por id <input name="lista" type="number" min="1" required></label>
+        <button type="submit">GET /api/lists/{id}/</button>
+      </form>
+      <div id="listas"></div>
+    </section>
+    <section aria-labelledby="t-registro">
+      <h2 id="t-registro">Registro de peticiones</h2>
+      <p>Método, URL y estado HTTP de cada petición. El token nunca se muestra.</p>
+      <ol id="registro"></ol>
+    </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

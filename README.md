@@ -59,3 +59,10 @@ Crea `qa_ana` y `qa_beto`, cada una con una lista ficticia. Sus contraseñas son
 - Proceso con usuario sin privilegios (`app`, uid 10001), sistema de archivos de solo lectura, `no-new-privileges` y sin capacidades de Linux.
 - La base SQLite del laboratorio vive en el volumen `lab_data`. `.dockerignore` deja fuera `.env*`, bases de datos, entornos virtuales y archivos ajenos a la construcción.
 - Las cookies `Secure` y la redirección HTTPS están desactivadas **solo** porque el laboratorio usa HTTP. En producción (`.env` de PythonAnywhere) van activadas.
+
+## API, despliegue y CI/CD (Evaluación 4)
+
+- API REST con token en `/api/` (endpoints en `evaluacion_u4/README.md`) y estado del servicio en `/healthz/`.
+- Laboratorio de dos orígenes para CORS: `evaluacion_u4/herramientas/lab_local.sh`.
+- CI en cada PR y push a `main` (`.github/workflows/ci.yml`); `main` exige PR y el check `tests`.
+- CD a Render con PostgreSQL en Neon (`.github/workflows/cd.yml`, `build.sh`): publica solo commits de `main` que pasaron CI.

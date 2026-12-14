@@ -1,0 +1,57 @@
+# Despliegue continuo: publica en Render solo commits de main que ya pasaron CI.
+# Render tiene Auto-Deploy en "Off": el único camino a producción es este workflow (deploy hook).
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+# El job no usa el GITHUB_TOKEN: no necesita leer ni escribir el repositorio.
+permissions: {}
+
+# Un despliegue a la vez; uno nuevo espera al anterior en vez de cancelarlo a medias.
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Solo si CI terminó bien y fue por un push a main (no por un pull request).
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: production
+      url: ${{ vars.RENDER_PUBLIC_URL }}
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      PUBLIC_URL: ${{ vars.RENDER_PUBLIC_URL }}
+
+    steps:
+      - name: Pedir a Render que despliegue el commit aprobado
+        env:
+          # Secret del environment "production". GitHub lo enmascara en el log; nunca se imprime.
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "${DEPLOY_HOOK}&ref=${SHA}")
+          echo "Render respondió HTTP $code al deploy hook para el commit $SHA"
+          [ "$code" = 200 ] || [ "$code" = 202 ]
+
+      - name: Verificar en /healthz/ la revisión publicada y la base de datos
+        # El plan Free compila en unos minutos y puede estar dormido: se consulta cada 15 s, hasta 20 min.
+        run: |
+          for i in $(seq 1 80); do
+            body=$(curl -sS --max-time 60 "$PUBLIC_URL/healthz/" || true)
+            revision=$(echo "$body" | jq -r '.revision // empty' 2>/dev/null || true)
+            database=$(echo "$body" | jq -r '.database // empty' 2>/dev/null || true)
+            echo "intento $i: revision=${revision:-?} database=${database:-?}"
+            if [ "$revision" = "$SHA" ] && [ "$database" = "ok" ]; then
+              echo "Publicado $SHA con la base disponible."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::/healthz/ no informó la revisión $SHA a tiempo"
+          exit 1

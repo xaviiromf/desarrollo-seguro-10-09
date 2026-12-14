@@ -1,0 +1,80 @@
+# Integración continua: instala dependencias, comprueba la configuración y ejecuta las pruebas.
+# Corre en cada pull request hacia main y en cada push a main. El check "tests" es obligatorio para fusionar.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Base de pruebas aislada: un PostgreSQL efímero dentro del runner. Nunca la base de Neon.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Credenciales desechables del contenedor de arriba: no son secretos y desaparecen con el job.
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Generar SECRET_KEY temporal
+        # Clave aleatoria para este job; se marca como secreta para que no aparezca en el log.
+        run: |
+          key=$(python -c "from django.core.management.utils import get_random_secret_key as g; print(g())")
+          echo "::add-mask::$key"
+          echo "SECRET_KEY=$key" >> "$GITHUB_ENV"
+
+      - name: Comprobar configuración de despliegue
+        run: python manage.py check --deploy --fail-level WARNING
+
+      - name: Comprobar que no faltan migraciones
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Recolectar estáticos
+        run: python manage.py collectstatic --noinput
+
+      - name: Ejecutar pruebas
+        # El cliente de pruebas usa HTTP: sin esta variable, todas las rutas responderían 301 hacia HTTPS.
+        env:
+          SECURE_SSL_REDIRECT: "False"
+        run: |
+          coverage run manage.py test --verbosity 2
+          coverage report
