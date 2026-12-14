@@ -1,0 +1,8 @@
+# P4: estado de las listas en la base del laboratorio (id | dueño | nombre | productos)
+## antes de los intentos de qa_beto
+1|qa_ana|Lista de prueba de qa_ana|3
+2|qa_beto|Lista de prueba de qa_beto|1
+## después (sin cambios en la lista 1 de qa_ana)
+1|qa_ana|Lista de prueba de qa_ana|3
+2|qa_beto|Lista de prueba de qa_beto|1
+## repetición 13:39 con el mensaje 404 genérico: lista 1 sigue con 3 productos

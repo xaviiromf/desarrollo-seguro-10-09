@@ -1,0 +1,5 @@
+# P2: log del backend (runserver :8000) durante la prueba desde el origen NO autorizado http://localhost:5501
+# Del login solo llega la preflight OPTIONS: el navegador no envió el POST con usuario y contraseña.
+# El GET sin token es una petición simple: llega (401), pero el navegador no deja que JavaScript lea la respuesta.
+[14/Dec/2026 13:34:53] "OPTIONS /api/auth/token/ HTTP/1.1" 200 0
+[14/Dec/2026 13:34:55] "GET /api/lists/ HTTP/1.1" 401 65

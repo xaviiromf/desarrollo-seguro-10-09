@@ -1,0 +1,17 @@
+body { font-family: system-ui, sans-serif; max-width: 110rem; margin: .5rem auto; padding: 0 1rem; color: #222; }
+main { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: start; }
+@media (max-width: 60rem) { main { grid-template-columns: 1fr; } }
+header { border-bottom: 3px solid #e2557a; margin-bottom: .75rem; }
+header p { margin: .25rem 0 .5rem; }
+h1 { color: #b0234c; margin: 0; font-size: 1.6rem; }
+section { border: 1px solid #ddd; border-radius: .5rem; padding: .5rem 1rem; margin-bottom: .75rem; }
+h2 { font-size: 1.1rem; margin-top: 0; }
+form { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: end; margin-bottom: .5rem; }
+label { display: flex; flex-direction: column; font-size: .85rem; }
+input { padding: .3rem .4rem; font-size: 1rem; }
+button { padding: .4rem .8rem; font-size: .95rem; cursor: pointer; }
+article { background: #fdf2f5; border-radius: .4rem; padding: .25rem .75rem; margin-top: .5rem; }
+article h3 { font-size: 1rem; margin: .4rem 0; }
+#registro { font-family: ui-monospace, monospace; font-size: .85rem; padding-left: 1.5rem; }
+#registro .ok { color: #1a7f37; }
+#registro .error { color: #c62828; }
