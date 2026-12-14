@@ -23,7 +23,7 @@ jobs:
     # Base de pruebas aislada: un PostgreSQL efímero dentro del runner. Nunca la base de Neon.
     services:
       postgres:
-        image: postgres:17
+        image: postgres:18
         env:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci
