@@ -75,7 +75,7 @@ class ShoppingItemViewSet(viewsets.ModelViewSet):
     serializer_class = ShoppingItemSerializer
 
     def get_queryset(self):
-        return ShoppingItem.objects.all()  # práctica: se quitó el filtro por dueño
+        return ShoppingItem.objects.filter(shopping_list__user=self.request.user)
 
 
 class TokenLoginView(ObtainAuthToken):
