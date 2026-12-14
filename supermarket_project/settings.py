@@ -63,6 +63,10 @@ SECURE_HSTS_SECONDS = env.int(
     "SECURE_HSTS_SECONDS",
     default=3600,
 )
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env.bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=True)
+# HSTS preload no aplica: el backend vive en un subdominio compartido (*.onrender.com),
+# que no puede inscribirse en la lista de precarga de los navegadores.
+SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
 INTERNAL_IPS = env.list(
     "INTERNAL_IPS",
@@ -83,6 +87,9 @@ INSTALLED_APPS = [
     'theme',
     'crispy_forms',
     'crispy_tailwind',
+    'rest_framework',
+    'rest_framework.authtoken',
+    'corsheaders',
     'shopping.apps.ShoppingConfig',
 ]
 
@@ -96,6 +103,8 @@ NPM_BIN_PATH = env('NPM_BIN_PATH', default=default_npm if os.path.exists(default
 
 
 MIDDLEWARE = [
+    # Primero, para que también las respuestas de preflight (OPTIONS) lleven o no las cabeceras CORS.
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     # Sirve los estáticos con DEBUG=False (contenedor Docker) sin depender de runserver.
     'whitenoise.middleware.WhiteNoiseMiddleware',
@@ -214,6 +223,21 @@ CSRF_COOKIE_HTTPONLY = True
 
 # Los estáticos son públicos, pero no hace falta permitir que cualquier origen los lea por CORS.
 WHITENOISE_ALLOW_ALL_ORIGINS = False
+
+# API REST: solo JSON, autenticación por token y acceso solo con sesión de API válida.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.TokenAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
+    'DEFAULT_THROTTLE_RATES': {'login': env('API_LOGIN_RATE', default='5/min')},
+    'EXCEPTION_HANDLER': 'shopping.api.manejar_errores',
+}
+
+# CORS solo para la API y solo para los orígenes declarados en el entorno (en local, el cliente en :5500).
+# Sin credenciales de navegador: el token viaja en la cabecera Authorization, no en cookies.
+CORS_ALLOWED_ORIGINS = [o.strip() for o in env.list('CORS_ALLOWED_ORIGINS', default=[])]
+CORS_URLS_REGEX = r'^/api/.*$'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

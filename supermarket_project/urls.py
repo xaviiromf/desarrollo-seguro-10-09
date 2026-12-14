@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from shopping.api import healthz
 from shopping.views import UserLoginView, UserLogoutView, UserRegisterView
 
 # Personalización del Admin de Django
@@ -27,6 +28,8 @@ admin.site.index_title = "Panel de Control y Gestión de Usuarios"
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/', include('shopping.api')),
+    path('healthz/', healthz, name='healthz'),
     path('login/', UserLoginView.as_view(), name='login'),
     path('logout/', UserLogoutView.as_view(), name='logout'),
     path('register/', UserRegisterView.as_view(), name='register'),
