@@ -1,7 +1,7 @@
 """
 Django settings for supermarket_project project.
 
-Configurado para despliegue en entornos locales y en PythonAnywhere
+Configurado para despliegue en entornos locales, PythonAnywhere (U2) y Render (U4)
 según las especificaciones del ciclo de vida y seguridad.
 """
 
@@ -42,7 +42,7 @@ if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
     CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
 
-# PythonAnywhere entrega HTTPS mediante su proxy inverso.
+# Render (como antes PythonAnywhere) entrega HTTPS mediante su proxy inverso.
 SECURE_PROXY_SSL_HEADER = (
     "HTTP_X_FORWARDED_PROTO",
     "https",

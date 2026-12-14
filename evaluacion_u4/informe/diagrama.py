@@ -75,7 +75,7 @@ flecha([(850, 690), (850, 615)], '#333', 'lee el secret', 860, 658, guion=True, 
 caja(1180, 115, 480, 225, f'Render · Web Service (Free, {REG_RENDER})', [
     'build: ./build.sh (pip · npm ci + Tailwind', '         · collectstatic · migrate)', 'start: gunicorn supermarket_project.wsgi',
     f'HTTPS: {URL}', 'Auto-Deploy: Off · health check: /healthz/'], borde='#b0234c')
-caja(1370, 400, 290, 130, 'Variables de Render', ['SECRET_KEY · DATABASE_URL', 'DEBUG=False · ALLOWED_HOSTS', 'CSRF_TRUSTED_ORIGINS'], secreto=True)
+caja(1370, 400, 290, 130, 'Variables de Render', ['SECRET_KEY · DATABASE_URL', 'DEBUG=False', 'host: RENDER_EXTERNAL_HOSTNAME'], secreto=True)
 caja(1180, 610, 480, 100, f'Neon · PostgreSQL (Free, {REG_NEON})', ['conexión TLS (sslmode=require)', 'credenciales solo en DATABASE_URL de Render'], borde='#16a34a')
 caja(1180, 800, 480, 95, 'Usuarios en Internet', ['navegador → HTTPS → Render (CORS cerrado en producción)'])
 flecha([(1240, 340), (1240, 610)], '#16a34a', 'DATABASE_URL\n(TLS)', 1250, 470, ancla='start')
