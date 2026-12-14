@@ -54,7 +54,20 @@ Todas las respuestas son JSON. Los registros son privados de su dueño: un id aj
 | Start Command | `gunicorn supermarket_project.wsgi:application` |
 | Health Check Path | `/healthz/` |
 | Auto-Deploy | Off (publica el workflow `cd.yml` mediante el deploy hook) |
-| Variables | `SECRET_KEY`, `DATABASE_URL` (Neon), `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` |
+| Variables | `SECRET_KEY`, `DATABASE_URL` (Neon) y `DEBUG=False`. El host público llega en `RENDER_EXTERNAL_HOSTNAME`, que Render inyecta y `settings.py` agrega a `ALLOWED_HOSTS` y `CSRF_TRUSTED_ORIGINS` |
 
 Los valores secretos viven solo en Render (variables de entorno) y en GitHub (secret `RENDER_DEPLOY_HOOK_URL`
 del environment `production`). La URL pública es la variable `RENDER_PUBLIC_URL` del mismo environment.
+
+## Informe
+
+`informe/Informe_Evaluacion4_Romero_Figueroa.pdf` es la entrega. Para regenerarlo desde la evidencia:
+
+```bash
+cd evaluacion_u4/informe
+python diagrama.py https://pastelmarket.onrender.com Ohio "AWS us-east-2, Ohio" diagrama_arquitectura.svg
+rsvg-convert -w 1700 diagrama_arquitectura.svg -o diagrama_arquitectura.png
+python generar_informe.py                                    # -> informe.html
+python generar_docx.py <Carta-1-vert.docx> informe.html Informe_Evaluacion4_Romero_Figueroa.docx /tmp/informe
+soffice --headless --convert-to pdf Informe_Evaluacion4_Romero_Figueroa.docx
+```

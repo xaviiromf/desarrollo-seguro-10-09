@@ -1,0 +1,13 @@
+# Caso fallido: comprobación de que la rama de práctica NO se publicó (14-12-2026 14:09)
+
+## Ejecuciones de CI de la rama practica/ci-falla
+49343688376  CI  pull_request  b748451  failure
+
+## Todas las ejecuciones de CD (solo existe la del commit de main 9f1dab8)
+49343164667  workflow_run  main  9f1dab8  success
+
+## Revisión publicada en producción (/healthz/)
+{"status": "ok", "database": "ok", "revision": "9f1dab81849bd4056bd67a2950171e3865b51014"}
+
+## Estado del PR #3
+state=OPEN mergeStateStatus=BLOCKED
