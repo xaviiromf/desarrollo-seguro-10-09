@@ -36,6 +36,12 @@ ALLOWED_HOSTS = [h.strip() for h in env.list('ALLOWED_HOSTS', default=['127.0.0.
 # Configuración de Seguridad y Proxy Reverso (Requerimientos PythonAnywhere - PDF)
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in env.list("CSRF_TRUSTED_ORIGINS", default=[])]
 
+# En Render, el dominio público (*.onrender.com) lo define la plataforma en RENDER_EXTERNAL_HOSTNAME.
+RENDER_EXTERNAL_HOSTNAME = env('RENDER_EXTERNAL_HOSTNAME', default='')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+
 # PythonAnywhere entrega HTTPS mediante su proxy inverso.
 SECURE_PROXY_SSL_HEADER = (
     "HTTP_X_FORWARDED_PROTO",
